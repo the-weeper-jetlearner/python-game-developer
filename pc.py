@@ -7,7 +7,7 @@ import string
 WIDTH = 1000
 HEIGHT = 1000
 
-gamestate = 7
+gamestate = 1
 
 
 
@@ -178,15 +178,13 @@ def start_game():
 
 
 def on_mouse_down(pos):
-
+    global gamestate
     if gamestate == 5:
-
-
-        
-
         if 350 < pos[0] < 650 and 500 < pos[1] < 580:
-
             start_game()
+    if gamestate == 9:
+        if nodedrawa.collidepoint(pos):
+            gamestate = 10
 
 
 
@@ -257,8 +255,10 @@ def on_key_down(key):
 
                 player_input += key.name.lower()
 
-def nodegame():
-    pass
+def on_mouse_move(pos):
+    global gamestate
+    if nodedrawa.collidepoint(pos):
+        gamestate = 9
 
 
 def draw():
@@ -450,11 +450,22 @@ def draw():
         screen.draw.filled_rect(nodedrawa, "#D1BC26")
         screen.draw.filled_rect(nodedrawb, "#D1BC26")
 
+    if gamestate == 9:
+        screen.fill("#343944")
+        screen.draw.filled_rect(nodedrawa, "#D1BC26")
+        screen.draw.filled_rect(nodedrawb, "#D1BC26")
+        time.sleep(1)
+        screen.draw.text("The decimal 0.999... is exactly equal to 1",(100,800))
+        screen.draw.text("The decimal 0.999... is slightly less than 1",(500,800) )
 
 
+    if gamestate == 10:
+        screen.fill("#000000")
+        time.sleep(1)
+        screen.draw.text("You are now done",(500,500))
 
-
-
+#nodedrawa = Rect(100, 250, 350, 550)
+#nodedrawb = Rect(550, 250, 350, 550)
 clock.schedule(lv1,1)
 clock.schedule(lv2,2)
 clock.schedule(lv3,3)
