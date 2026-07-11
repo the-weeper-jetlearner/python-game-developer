@@ -1,0 +1,35 @@
+import pgzrun
+import random
+
+WIDTH = 500
+HEIGHT = 1000
+
+ROWS = 20 
+COL = 10 
+
+PADDING = 25
+GAP = 2
+
+CELLWIDTH = (HEIGHT-PADDING *2)/ROWS
+CELLHEIGHT = (WIDTH-PADDING *2)/COL
+
+BOARD_HEIGHT=CELLWIDTH *COL
+BOARD_WIDTH=CELLHEIGHT *ROWS
+def update():
+    pass
+
+def draw():
+    screen.fill((30 , 30 ,30))
+    for i in range(ROWS):
+        for j in range(COL):
+            x = PADDING + j * CELLWIDTH
+            y = PADDING + i * CELLHEIGHT
+
+            screen.draw.filled_rect(Rect(
+                x + GAP,
+                y + GAP,
+                CELLHEIGHT - GAP * 2,
+                CELLWIDTH - GAP * 2
+            ),(100, 100, 100))
+
+pgzrun.go()
