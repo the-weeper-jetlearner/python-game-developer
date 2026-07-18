@@ -1,35 +1,112 @@
-import pgzrun
-import random
+import pgzrun, random
 
-WIDTH = 500
-HEIGHT = 1000
+WIDTH=500
+HEIGHT=1000
+ROWS=20
+COLS=10
+PAD=25
+G=2
+CW=(WIDTH-PAD*2)/COLS
+CH=(HEIGHT-PAD*2)/ROWS
 
-ROWS = 20 
-COL = 10 
+S={
+"I":[[1,1,1,1]],
+"O":[[1,1],[1,1]],
+"T":[[1,1,1],[0,1,0]],
+"S":[[0,1,1],[1,1,0]],
+"Z":[[1,1,0],[0,1,1]],
+"J":[[1,0,0],[1,1,1]],
+"L":[[0,0,1],[1,1,1]]
+}
 
-PADDING = 25
-GAP = 2
+C={
+"I":(0,255,255),
+"O":(255,255,0),
+"T":(200,0,200),
+"S":(0,255,0),
+"Z":(255,0,0),
+"J":(0,0,255),
+"L":(255,140,0)
+}
 
-CELLWIDTH = (HEIGHT-PADDING *2)/ROWS
-CELLHEIGHT = (WIDTH-PADDING *2)/COL
+board=[[0]*COLS for _ in range(ROWS)]
+p=None
+px=0
+py=0
+ps=None
+pc=None
+t=0
+spd=.35
+fast=.05
 
-BOARD_HEIGHT=CELLWIDTH *COL
-BOARD_WIDTH=CELLHEIGHT *ROWS
-def update():
-    pass
+def new():
+    global p,px,py,ps,pc
+    p=random.choice(list(S.keys()))
+    ps=S[p]
+    pc=C[p]
+    py=ROWS-len(ps)
+    px=COLS//2-len(ps[0])//2
+
+def rot(s):
+    return list(zip(*s[::-1]))
+
+def hit(x,y,s):
+    for r,row in enumerate(s):
+        for c,v in enumerate(row):
+            if v:
+                rr=y+r
+                cc=x+c
+                if rr<0 or rr>=ROWS or cc<0 or cc>=COLS: return True
+                if board[rr][cc]: return True
+    return False
+
+def lock():
+    for r,row in enumerate(ps):
+        for c,v in enumerate(row):
+            if v: board[py+r][px+c]=pc
+    clear()
+    new()
+
+def clear():
+    global board
+    nb=[]
+    k=0
+    for r in board:
+        if all(r): k+=1
+        else: nb.append(r)
+    for _ in range(k): nb.append([0]*COLS)
+    board=nb
+
+def update(dt):
+    global t,py
+    t+=dt
+    s = fast if keyboard[keys.UP] else spd
+    if t>=s:
+        t=0
+        if not hit(px,py-1,ps): py-=1
+        else: lock()
+
+def on_key_down(key):
+    global px,py,ps
+    if key==keys.LEFT:
+        if not hit(px-1,py,ps): px-=1
+    if key==keys.RIGHT:
+        if not hit(px+1,py,ps): px+=1
+    if key==keys.SPACE:
+        ns=rot(ps)
+        if not hit(px,py,ns): ps=ns
+
+def cell(x,y,c):
+    screen.draw.filled_rect(Rect(PAD+x*CW+G,PAD+y*CH+G,CW-G*2,CH-G*2),c)
 
 def draw():
-    screen.fill((30 , 30 ,30))
-    for i in range(ROWS):
-        for j in range(COL):
-            x = PADDING + j * CELLWIDTH
-            y = PADDING + i * CELLHEIGHT
+    screen.fill((30,30,30))
+    for r in range(ROWS):
+        for c in range(COLS):
+            cell(c,r,board[r][c] if board[r][c] else (60,60,60))
+    for r,row in enumerate(ps):
+        for c,v in enumerate(row):
+            if v: cell(px+c,py+r,pc)
 
-            screen.draw.filled_rect(Rect(
-                x + GAP,
-                y + GAP,
-                CELLHEIGHT - GAP * 2,
-                CELLWIDTH - GAP * 2
-            ),(100, 100, 100))
-
+new()
 pgzrun.go()
