@@ -1,0 +1,23 @@
+import pygame
+pygame.init()
+WIDTH = 750
+HEIGHT = 750
+screen = pygame.display.set_mode((750, 750))
+class Rect():
+    def __init__(self, x , y, w,h, color):
+        self.x = x
+        self.w = w
+        self.h = h
+        self.y = y
+        self.color = color
+    def draw(self):
+        pygame.draw.rect(screen, self.color ,(self.x, self.y, self.w, self.h))
+r1  = Rect(10, 10, 10, 10, "#00e5ff")
+while True:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+    screen.fill("#c3dae2")
+    r1.draw()
+    pygame.display.update()
+
